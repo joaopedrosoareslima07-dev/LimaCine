@@ -10,12 +10,15 @@ class Cadastro:
         self.numero_ingresso = numero_ingresso
         
     def __str__(self):
-        return f"Cadastro(Nome: {self.nome}, Idade: {self.idade}, Telefone: {self.telefone}, Numero do ingresso: {self.numero_ingresso})"
+        return f"Cadastro(Nome: {self.nome}, Idade: {self.idade}, Telefone: {self.telefone}, Numero do ingresso: {self.numero_ingresso}) \n"
+    
+    def __repr__(self):
+        return self.__str__()
             
             
     
 def cadastrar():
-    nome = input('Informe seu nome: ')
+    nome = input('Informe seu nome: ').strip()
     
     nascimento = int(input('Informe seu ano de nascimento: '))
     
@@ -23,32 +26,56 @@ def cadastrar():
     
     idade = 2026 - nascimento
     
-    numeroIngresso = len(lugares_ocupados) + 1
+    if len(cadeiras_disponiveis ) > 0:
+            numeroIngresso = cadeiras_disponiveis[0]
+            
+    else:
+        print("Não possui mais ingressos disponíveis ")
+        return
     
     pessoa = Cadastro(nome= nome, idade= idade, telefone= telefone, numero_ingresso = numeroIngresso )
     
-    lugares_ocupados.append(f'{numeroIngresso} | {nome}')
+    clientes_cadastrados.append(pessoa)
+    
+    lugares_ocupados.append(numeroIngresso)
+    
     cadeiras_disponiveis.remove(numeroIngresso)
     
-    clientes_cadastrados.append(pessoa)
+    print(f'Pessoa cadastrada com sucesso! Seu ingresso é o de Nª {numeroIngresso}')
+    
+  
     
     
     
 def Cancelar_cliente():
-    nome_cliente_cancelado = input('Informe o nome do cliente que cancelou seu ingresso: ')
+    nome_cliente_cancelado = input('Informe o nome do cliente que cancelou seu ingresso: ').strip()
     
-    clientes_cadastrados.remove(nome_cliente_cancelado)
+    cliente_encontrado = None
     
-    ingresso_cancelado = int(input('Informe o número do ingresso que você deseja cancelar '))
-    
-    lugares_ocupados.remove(ingresso_cancelado)
-    
-    cadeiras_disponiveis.append(ingresso_cancelado)
-    
-    
-    
-
-
+    for cliente in clientes_cadastrados:
+        
+        if cliente.nome == nome_cliente_cancelado:
+        
+           cliente_encontrado = cliente
+           break
+               
+    if cliente_encontrado is not None:
+        ingresso_cancelado = int(input('Informe o número do ingresso que você deseja cancelar: ').strip())
+        
+        if ingresso_cancelado == cliente_encontrado.numero_ingresso:
+            clientes_cadastrados.remove(cliente_encontrado)
+            
+            if ingresso_cancelado in lugares_ocupados:
+                lugares_ocupados.remove(ingresso_cancelado)
+                cadeiras_disponiveis.append(ingresso_cancelado)
+                cadeiras_disponiveis.sort()
+                
+            print("Cliente e ingresso removidos com sucesso!")
+        else:
+            print('Erro: Este número de ingresso não pertence a este cliente!')
+    else:
+        print('Cliente não encontrado!')
+            
 def VisualizarLugares(*, lugares_ocupados):
     if len(lugares_ocupados) == 0:
         print('Todos os lugares estão disponíveis.')
@@ -114,7 +141,7 @@ while True:
                     decoradora()
                     print(f'Até logo, {usuario_digitado}...')
                     decoradora()
-                    break
+                    exit()
                     
     
     
